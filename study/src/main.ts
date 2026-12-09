@@ -7,6 +7,12 @@ import { HttpExceptionFilter } from './filter/http-exception.filter.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  const frontendOrigin = process.env.FRONTEND_ORIGIN?.trim().replace(/\/+$/, '');
+  app.enableCors({
+    origin: [frontendOrigin || 'http://localhost:5173'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  });
+
   // 문서의 표지에 해당하는 정보
   const config = new DocumentBuilder()
     .setTitle('영화 평점 서비스 API')
@@ -22,12 +28,6 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('swagger-ui', app, document); // <http://localhost:3000/swagger-ui>
-
-  // 5주차에서 설정한 CORS. 지우면 브라우저에서 우리 API를 부를 때 CORS 에러가 다시 남.
-  app.enableCors({
-    origin: 'http://localhost:5173',
-    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
-  });
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new HttpExceptionFilter());
